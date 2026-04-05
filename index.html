@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Hanuman Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+:root{--bg:#07070f;--s1:#0f0f1a;--s2:#161625;--s3:#1e1e30;--b:#25253a;--a:#7c6fff;--a2:#a89fff;--a3:#ff6b6b;--g:#00d4aa;--o:#ff9500;--t:#eeeeff;--t2:#6666aa;--t3:#3a3a6a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px;}
+
+/* SETUP SCREEN */
+#setup{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:20px;background:radial-gradient(ellipse at 40% 0%,#12042a 0%,var(--bg) 65%);}
+.setup-card{background:var(--s1);border:1px solid var(--b);border-radius:24px;padding:36px 28px;width:100%;max-width:480px;box-shadow:0 40px 80px rgba(0,0,0,0.8);}
+.setup-logo{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--a),var(--a3));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.logo-text{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+.logo-text span{color:var(--a2);}
+.logo-badge{font-size:10px;background:linear-gradient(135deg,var(--a),var(--a3));color:white;padding:2px 8px;border-radius:10px;font-weight:700;margin-left:6px;vertical-align:middle;}
+.setup-sub{color:var(--t2);font-size:13px;margin-bottom:28px;padding-left:60px;}
+.setup-info{background:var(--s2);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:22px;font-size:12px;color:var(--t2);line-height:1.6;}
+.setup-info strong{color:var(--g);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px;}
+.model-color{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.form-group input{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--b);border-radius:10px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.form-group input:focus{border-color:var(--a);}
+.form-group input::placeholder{color:var(--t3);}
+.key-help{font-size:11px;color:var(--t3);margin-top:5px;}
+.key-help a{color:var(--a2);text-decoration:none;}
+.divider{display:flex;align-items:center;gap:12px;margin:6px 0;color:var(--t3);font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--b);}
+.btn-go{width:100%;padding:14px;background:linear-gradient(135deg,var(--a),#5548ee);color:white;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all 0.2s;margin-top:4px;letter-spacing:0.3px;}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,111,255,0.4);}
+.setup-note{font-size:11px;color:var(--t3);text-align:center;margin-top:14px;line-height:1.5;}
+.setup-note a{color:var(--a2);}
+.err{color:#ff6b6b;font-size:13px;margin-top:10px;text-align:center;min-height:16px;}
+
+/* APP */
+#app{display:none;flex-direction:row;height:100dvh;}
+
+/* SIDEBAR */
+.sb{width:240px;background:var(--s1);border-right:1px solid var(--b);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-top{padding:14px;}
+.sb-logo{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.sb-logo .logo-icon{width:32px;height:32px;border-radius:9px;font-size:15px;}
+.sb-logo .logo-text{font-size:16px;}
+.new-btn{display:flex;align-items:center;gap:7px;width:100%;padding:9px 12px;background:var(--s2);border:1px solid var(--b);border-radius:9px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.new-btn:hover{border-color:var(--a);color:var(--a2);}
+
+.model-section{padding:10px 14px;border-top:1px solid var(--b);border-bottom:1px solid var(--b);}
+.section-label{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.model-btn{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;transition:all 0.15s;margin-bottom:3px;}
+.model-btn:hover{background:var(--s2);}
+.model-btn.on{background:var(--s2);border-color:var(--b);}
+.m-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.m-info{flex:1;text-align:left;}
+.m-name{font-size:11px;font-weight:600;color:var(--t);}
+.m-sub{font-size:9px;color:var(--t2);}
+.m-tag{font-size:8px;padding:2px 5px;border-radius:3px;font-weight:700;}
+
+.chat-list{flex:1;overflow-y:auto;padding:10px;}
+.chat-item{padding:8px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;transition:all 0.15s;}
+.chat-item:hover{background:var(--s2);}
+.chat-item.on{background:var(--s2);border-color:var(--a);}
+.chat-title{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-date{font-size:9px;color:var(--t2);margin-top:1px;}
+
+.sb-foot{padding:10px 14px;border-top:1px solid var(--b);}
+.api-status{display:flex;flex-direction:column;gap:5px;}
+.api-row{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--t2);}
+.status-dot{width:6px;height:6px;border-radius:50%;}
+.status-dot.ok{background:var(--g);}
+.status-dot.off{background:var(--t3);}
+.change-keys{width:100%;padding:7px;background:transparent;border:1px solid var(--b);border-radius:7px;color:var(--t2);font-size:10px;cursor:pointer;margin-top:8px;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.change-keys:hover{border-color:var(--a);color:var(--t);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--b);flex-shrink:0;}
+.menu-btn{display:none;width:34px;height:34px;background:var(--s2);border:1px solid var(--b);border-radius:8px;color:var(--t);cursor:pointer;align-items:center;justify-content:center;font-size:16px;}
+.model-pill{display:flex;align-items:center;gap:6px;flex:1;}
+.pill-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.pill-badge{font-size:9px;padding:2px 7px;border-radius:8px;font-weight:700;}
+.search-toggle{display:flex;align-items:center;gap:5px;padding:5px 10px;background:var(--s2);border:1px solid var(--b);border-radius:7px;font-size:11px;color:var(--t2);cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.search-toggle.on{border-color:var(--g);color:var(--g);background:rgba(0,212,170,0.08);}
+.tb-btn{height:30px;padding:0 10px;background:var(--s2);border:1px solid var(--b);border-radius:7px;color:var(--t2);font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.tb-btn:hover{border-color:var(--a);color:var(--t);}
+
+/* MESSAGES */
+.msgs{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:0;}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:32px 16px;min-height:380px;}
+.w-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--a),var(--a3));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:18px;box-shadow:0 16px 40px rgba(124,111,255,0.3);}
+.welcome h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px;}
+.welcome h1 em{color:var(--a2);font-style:normal;}
+.welcome p{color:var(--t2);font-size:13px;max-width:300px;line-height:1.6;margin-bottom:20px;}
+.features{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px;}
+.feat{display:flex;align-items:center;gap:5px;padding:5px 10px;background:var(--s2);border:1px solid var(--b);border-radius:16px;font-size:11px;color:var(--t2);}
+.sugs{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.sug{padding:8px 13px;background:var(--s1);border:1px solid var(--b);border-radius:18px;font-size:12px;color:var(--t2);cursor:pointer;transition:all 0.2s;text-align:left;}
+.sug:hover{border-color:var(--a);color:var(--t);background:var(--s2);}
+
+/* MSG */
+.mgrp{margin-bottom:18px;animation:fi 0.3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.mrow{display:flex;gap:9px;}
+.mrow.user{flex-direction:row-reverse;}
+.mav{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:'Syne',sans-serif;flex-shrink:0;margin-top:2px;}
+.mav.ai{background:linear-gradient(135deg,var(--a),var(--a3));color:white;}
+.mav.user{background:var(--s2);border:1px solid var(--b);color:var(--t);}
+.mcont{max-width:82%;display:flex;flex-direction:column;gap:3px;}
+.mrow.user .mcont{align-items:flex-end;}
+.mbub{padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.7;word-break:break-word;}
+.mrow.user .mbub{background:var(--s2);border:1px solid var(--b);border-top-right-radius:3px;}
+.mrow.ai .mbub{background:var(--s1);border:1px solid var(--b);border-top-left-radius:3px;}
+.mmeta{font-size:9px;color:var(--t3);padding:0 3px;}
+.macts{display:flex;gap:5px;opacity:0;transition:opacity 0.2s;}
+.mgrp:hover .macts{opacity:1;}
+.mact{padding:3px 7px;background:var(--s2);border:1px solid var(--b);border-radius:5px;font-size:10px;color:var(--t2);cursor:pointer;transition:all 0.15s;}
+.mact:hover{color:var(--t);border-color:var(--a);}
+.mimg{max-width:220px;border-radius:10px;margin-bottom:6px;border:1px solid var(--b);}
+
+/* MARKDOWN */
+.mbub h1,.mbub h2,.mbub h3{font-family:'Syne',sans-serif;margin:10px 0 5px;}
+.mbub h1{font-size:17px;}.mbub h2{font-size:15px;}.mbub h3{font-size:13px;}
+.mbub p{margin-bottom:7px;}.mbub p:last-child{margin-bottom:0;}
+.mbub ul,.mbub ol{padding-left:18px;margin-bottom:7px;}
+.mbub li{margin-bottom:3px;}
+.mbub pre{margin:8px 0;border-radius:9px;overflow:hidden;}
+.mbub pre code{font-size:12px;}
+.mbub code:not(pre code){background:var(--s3);padding:2px 5px;border-radius:3px;font-size:11px;font-family:monospace;}
+.mbub table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px;}
+.mbub th,.mbub td{border:1px solid var(--b);padding:5px 9px;text-align:left;}
+.mbub th{background:var(--s2);font-weight:600;}
+.mbub blockquote{border-left:3px solid var(--a);padding-left:10px;color:var(--t2);margin:7px 0;}
+.mbub a{color:var(--a2);}
+.code-hdr{display:flex;align-items:center;justify-content:space-between;background:#1a1a2e;padding:5px 11px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--b);}
+.code-lang{font-size:10px;color:var(--t2);font-weight:700;text-transform:uppercase;}
+.copy-code{font-size:10px;color:var(--t2);background:transparent;border:none;cursor:pointer;padding:2px 7px;border-radius:3px;transition:all 0.2s;}
+.copy-code:hover{color:var(--t);background:var(--s3);}
+
+/* TYPING */
+.typing-bub{display:flex;gap:4px;align-items:center;padding:12px 14px;}
+.typing-bub span{width:6px;height:6px;background:var(--t2);border-radius:50%;animation:bo 1.2s infinite;}
+.typing-bub span:nth-child(2){animation-delay:0.15s;}
+.typing-bub span:nth-child(3){animation-delay:0.3s;}
+@keyframes bo{0%,60%,100%{transform:translateY(0);opacity:0.4;}30%{transform:translateY(-6px);opacity:1;}}
+
+/* SEARCH */
+.search-box{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.search-hdr{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.search-snippet{font-size:11px;color:var(--t2);line-height:1.5;}
+
+/* INPUT */
+.input-wrap{padding:10px 14px 14px;background:var(--s1);border-top:1px solid var(--b);flex-shrink:0;}
+.img-prevs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.iprev{position:relative;display:inline-block;}
+.iprev img{width:70px;height:70px;border-radius:7px;object-fit:cover;border:1px solid var(--b);}
+.iprev-rm{position:absolute;top:-5px;right:-5px;width:16px;height:16px;background:#ff6b6b;border:none;border-radius:50%;color:white;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.input-row{display:flex;align-items:flex-end;gap:7px;background:var(--bg);border:1px solid var(--b);border-radius:14px;padding:7px 7px 7px 13px;transition:border-color 0.2s;}
+.input-row:focus-within{border-color:var(--a);}
+.input-main{flex:1;display:flex;flex-direction:column;gap:0;}
+#inp{background:transparent;border:none;outline:none;color:var(--t);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;max-height:130px;min-height:21px;line-height:1.5;padding:3px 0;width:100%;}
+#inp::placeholder{color:var(--t3);}
+.input-btns{display:flex;gap:5px;align-items:flex-end;}
+.ibtn{width:32px;height:32px;background:transparent;border:1px solid var(--b);border-radius:8px;color:var(--t2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.ibtn:hover{border-color:var(--a);color:var(--t);}
+.ibtn.rec{border-color:#ff6b6b;color:#ff6b6b;animation:pu 1s infinite;}
+@keyframes pu{0%,100%{opacity:1;}50%{opacity:0.4;}}
+#send{width:36px;height:36px;background:linear-gradient(135deg,var(--a),#5548ee);border:none;border-radius:11px;color:white;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+#send:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(124,111,255,0.4);}
+#send:disabled{opacity:0.3;transform:none;box-shadow:none;cursor:not-allowed;}
+.input-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:0 2px;}
+.foot-chips{display:flex;gap:5px;}
+.chip{padding:4px 8px;background:var(--s2);border:1px solid var(--b);border-radius:12px;font-size:10px;color:var(--t2);cursor:pointer;transition:all 0.2s;}
+.chip:hover{border-color:var(--a);color:var(--t);}
+.foot-right{font-size:10px;color:var(--t3);}
+
+/* TOAST */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--s2);border:1px solid var(--b);border-radius:9px;padding:8px 16px;font-size:12px;color:var(--t);opacity:0;transition:all 0.3s;z-index:999;pointer-events:none;white-space:nowrap;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;}
+.overlay.on{display:block;}
+
+@media(max-width:768px){
+  .sb{position:fixed;left:-240px;top:0;bottom:0;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,0.6);transition:left 0.3s;}
+  .sb.open{left:0;}
+  .menu-btn{display:flex;}
+  .mcont{max-width:88%;}
+  #app{flex-direction:column;}
+  .main{height:100dvh;}
+  .tb-btn span{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <div class="logo-icon">🤖</div>
+      <div class="logo-text">AI <span>Hanuman</span><span class="logo-badge">PRO</span></div>
+    </div>
+    <div class="setup-sub">Secure Backend — API keys server pe safe hain</div>
+    <div class="setup-info">
+      <strong>🔐 API keys backend server pe secure hain</strong> — browser mein expose nahi hote.<br><br>
+      Backend URL daalo aur shuru karo! GPT-4o + Claude 3.5 dono available hain.
+    </div>
+    <div class="form-group">
+      <label><div class="model-color" style="background:#7c6fff"></div>Backend URL</label>
+      <input type="text" id="k-backend" placeholder="https://your-backend.onrender.com" autocomplete="off">
+      <div class="key-help">Render pe deploy karo — URL yahan daalo</div>
+    </div>
+    <div class="form-group" style="margin-top:4px">
+      <label><div class="model-color" style="background:#00d4aa"></div>Google Search API Key (Optional - Internet)</label>
+      <input type="text" id="k-search" placeholder="AIza..." autocomplete="off">
+      <div class="key-help">For live internet search. <a href="https://developers.google.com/custom-search/v1/introduction" target="_blank">Get key here</a></div>
+    </div>
+    <button class="btn-go" onclick="startApp()">Start AI Hanuman Pro →</button>
+    <div class="err" id="setup-err"></div>
+    <div class="setup-note">⚡ Backend URL save hoti hai — kabhi bhi change kar sakte ho</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="overlay" id="overlay" onclick="closeSb()"></div>
+  
+  <!-- SIDEBAR -->
+  <div class="sb" id="sb">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="logo-icon">🤖</div>
+        <div class="logo-text">AI <span>Hanuman</span></div>
+      </div>
+      <button class="new-btn" onclick="newChat()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Chat
+      </button>
+    </div>
+
+    <div class="model-section">
+      <div class="section-label">Choose AI Model</div>
+      <button class="model-btn on" id="m-gpt4o" onclick="setModel('gpt-4o','GPT-4o','OpenAI','#10a37f',this)">
+        <div class="m-dot" style="background:#10a37f"></div>
+        <div class="m-info"><div class="m-name" style="color:#10a37f">GPT-4o</div><div class="m-sub">OpenAI • Fast</div></div>
+        <span class="m-tag" style="background:rgba(16,163,127,0.15);color:#10a37f">Default</span>
+      </button>
+      <button class="model-btn" id="m-gpt4" onclick="setModel('gpt-4-turbo','GPT-4 Turbo','OpenAI','#10a37f',this)">
+        <div class="m-dot" style="background:#10a37f"></div>
+        <div class="m-info"><div class="m-name" style="color:#10a37f">GPT-4 Turbo</div><div class="m-sub">OpenAI • Powerful</div></div>
+      </button>
+      <button class="model-btn" id="m-claude" onclick="setModel('claude-3-5-sonnet-20241022','Claude 3.5','Anthropic','#cc785c',this)">
+        <div class="m-dot" style="background:#cc785c"></div>
+        <div class="m-info"><div class="m-name" style="color:#cc785c">Claude 3.5 Sonnet</div><div class="m-sub">Anthropic • Reasoning</div></div>
+        <span class="m-tag" style="background:rgba(204,120,92,0.15);color:#cc785c">Smart</span>
+      </button>
+      <button class="model-btn" id="m-claude-h" onclick="setModel('claude-3-haiku-20240307','Claude Haiku','Anthropic','#cc785c',this)">
+        <div class="m-dot" style="background:#cc785c"></div>
+        <div class="m-info"><div class="m-name" style="color:#cc785c">Claude Haiku</div><div class="m-sub">Anthropic • Ultra Fast</div></div>
+      </button>
+    </div>
+
+    <div class="chat-list" id="chat-list">
+      <div class="section-label" style="padding:4px 4px 8px">Recent</div>
+    </div>
+
+    <div class="sb-foot">
+      <div class="api-status" id="api-status"></div>
+      <button class="change-keys" onclick="changeKeys()">🔑 Change API Keys</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleSb()">☰</button>
+      <div class="model-pill">
+        <div class="pill-name" id="pill-name">GPT-4o</div>
+        <div class="pill-badge" id="pill-badge" style="background:rgba(16,163,127,0.15);color:#10a37f">OpenAI</div>
+      </div>
+      <button class="search-toggle" id="search-tog" onclick="toggleSearch()">🌐 <span id="search-label">Search OFF</span></button>
+      <button class="tb-btn" onclick="exportChat()">📤 <span>Export</span></button>
+      <button class="tb-btn" onclick="clearAll()">🗑️ <span>Clear</span></button>
+    </div>
+
+    <div class="msgs" id="msgs">
+      <div class="welcome" id="welcome">
+        <div class="w-icon">🤖</div>
+        <h1>Namaste! <em>AI Hanuman Pro</em></h1>
+        <p>Direct API se connected — No backend, No login, Full power!</p>
+        <div class="features">
+          <div class="feat">🧠 GPT-4o + Claude</div>
+          <div class="feat">🌐 Internet Search</div>
+          <div class="feat">🖼️ Image Vision</div>
+          <div class="feat">🎤 Voice Input</div>
+          <div class="feat">💻 Code Expert</div>
+          <div class="feat">🔐 Private & Secure</div>
+        </div>
+        <div class="sugs">
+          <div class="sug" onclick="useSug(this)">💻 Python mein web scraper banao</div>
+          <div class="sug" onclick="useSug(this)">🌐 Aaj ki AI news kya hai?</div>
+          <div class="sug" onclick="useSug(this)">📝 Meri resume improve karo</div>
+          <div class="sug" onclick="useSug(this)">🔢 Calculus explain karo</div>
+          <div class="sug" onclick="useSug(this)">🎨 Ek creative story likhо</div>
+          <div class="sug" onclick="useSug(this)">💼 Business plan banao</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-wrap">
+      <div class="img-prevs" id="img-prevs"></div>
+      <div class="input-row">
+        <div class="input-main">
+          <textarea id="inp" placeholder="Kuch bhi poochho... (Enter to send, Shift+Enter newline)" rows="1" onkeydown="onKey(event)" oninput="onInput(this)"></textarea>
+        </div>
+        <div class="input-btns">
+          <button class="ibtn" onclick="trigImg()" title="Image Upload">🖼️</button>
+          <button class="ibtn" id="mic-btn" onclick="toggleVoice()" title="Voice Input">🎤</button>
+          <button id="send" onclick="send()">↑</button>
+        </div>
+      </div>
+      <input type="file" id="img-file" accept="image/*" style="display:none" onchange="onImg(event)">
+      <div class="input-foot">
+        <div class="foot-chips">
+          <div class="chip" onclick="toggleSysPr()">⚙️ System</div>
+          <div class="chip" onclick="toggleSysPr()" id="sys-indicator" style="display:none;border-color:var(--a);color:var(--a2)">System ON</div>
+        </div>
+        <div class="foot-right" id="foot-model">GPT-4o</div>
+      </div>
+      <div id="sys-area" style="display:none;margin-top:6px;">
+        <textarea id="sys-inp" placeholder="System prompt: AI ka personality set karo..." style="width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--b);border-radius:9px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:12px;resize:none;outline:none;min-height:55px;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--a)'" onblur="this.style.borderColor='var(--b)'">You are AI Hanuman Pro, a highly capable and friendly AI assistant. Help users with anything they need. Be accurate, helpful, and concise.</textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let cfg = {};
+let model = 'gpt-4o';
+let modelName = 'GPT-4o';
+let modelProvider = 'openai'; // 'openai' or 'anthropic'
+let searchOn = false;
+let loading = false;
+let history = []; // {role, content, images?}
+let chats = JSON.parse(localStorage.getItem('ah_chats')||'[]');
+let currentChat = null;
+let pendingImg = null;
+let recognition = null;
+let isRec = false;
+
+marked.setOptions({breaks:true,gfm:true});
+
+// ===== SETUP =====
+function startApp() {
+  const backend = document.getElementById('k-backend').value.trim().replace(/\/$/, '');
+  const sk = document.getElementById('k-search').value.trim();
+  const err = document.getElementById('setup-err');
+  
+  if(!backend) { err.textContent = 'Backend URL zaroori hai!'; return; }
+  
+  cfg = { backend, search: sk };
+  localStorage.setItem('ah_cfg', JSON.stringify(cfg));
+  
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  
+  renderApiStatus();
+  renderChatList();
+}
+
+function changeKeys() {
+  cfg = JSON.parse(localStorage.getItem('ah_cfg')||'{}');
+  document.getElementById('k-backend').value = cfg.backend||'';
+  document.getElementById('k-search').value = cfg.search||'';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('setup').style.display = 'flex';
+}
+
+// Load on start
+window.onload = () => {
+  const saved = localStorage.getItem('ah_cfg');
+  if(saved) {
+    cfg = JSON.parse(saved);
+    if(cfg.backend) {
+      document.getElementById('k-backend').value = cfg.backend||'';
+      document.getElementById('k-search').value = cfg.search||'';
+      startApp();
+    }
+  }
+};
+
+function renderApiStatus() {
+  const el = document.getElementById('api-status');
+  const url = cfg.backend ? cfg.backend.replace('https://','').slice(0,25)+'...' : 'not set';
+  el.innerHTML = `
+    <div class="api-row"><div class="status-dot ${cfg.backend?'ok':'off'}"></div><span>Backend: ${cfg.backend?'Connected':'Not set'}</span></div>
+    <div class="api-row"><div class="status-dot ${cfg.search?'ok':'off'}"></div><span>Search${cfg.search?' ✓':' — DuckDuckGo (free)'}</span></div>
+  `;
+}
+
+// ===== MODEL =====
+function setModel(id, name, provider, color, el) {
+  model = id;
+  modelName = name;
+  modelProvider = provider.toLowerCase();
+  document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pill-name').textContent = name;
+  const badge = document.getElementById('pill-badge');
+  badge.textContent = provider;
+  badge.style.color = color;
+  badge.style.background = color+'22';
+  document.getElementById('foot-model').textContent = name;
+  
+  // Check if backend available
+  if(!cfg.backend) { toast('⚠️ Backend URL set nahi hai!'); }
+  
+  closeSb();
+  toast('Model: '+name);
+}
+
+// ===== CHAT LIST =====
+function renderChatList() {
+  const list = document.getElementById('chat-list');
+  const items = chats.slice(0,30);
+  if(!items.length){list.innerHTML='<div class="section-label" style="padding:4px 4px 8px">Recent</div><div style="font-size:11px;color:var(--t3);padding:4px">No chats yet</div>';return;}
+  list.innerHTML = '<div class="section-label" style="padding:4px 4px 8px">Recent</div>' +
+    items.map(c=>`<div class="chat-item ${c.id===currentChat?'on':''}" onclick="loadChat('${c.id}')"><div class="chat-title">${esc(c.title)}</div><div class="chat-date">${ago(c.ts)}</div></div>`).join('');
+}
+
+function saveCurrentChat(title) {
+  if(!currentChat) currentChat = 'c'+Date.now();
+  const existing = chats.find(c=>c.id===currentChat);
+  if(existing) { existing.history=history; existing.ts=Date.now(); }
+  else { chats.unshift({id:currentChat,title:title.slice(0,45),history:[...history],ts:Date.now()}); }
+  if(chats.length>50) chats=chats.slice(0,50);
+  localStorage.setItem('ah_chats',JSON.stringify(chats));
+  renderChatList();
+}
+
+function loadChat(id) {
+  const chat = chats.find(c=>c.id===id);
+  if(!chat) return;
+  currentChat = id;
+  history = [...(chat.history||[])];
+  clearMsgs();
+  history.forEach(m => {
+    if(m.role!=='system') addMsg(m.role==='user'?'user':'ai', typeof m.content==='string'?m.content:m.content.find?.(p=>p.type==='text')?.text||'', null);
+  });
+  closeSb();
+  renderChatList();
+}
+
+function newChat() {
+  currentChat = null;
+  history = [];
+  clearMsgs();
+  addWelcome();
+  closeSb();
+}
+
+// ===== MESSAGES =====
+function clearMsgs() { document.getElementById('msgs').innerHTML=''; }
+
+function addWelcome() {
+  document.getElementById('msgs').innerHTML=`<div class="welcome" id="welcome"><div class="w-icon">🤖</div><h1>New Chat!</h1><p>Poochho kuch bhi — main tayyar hoon!</p></div>`;
+}
+
+function addMsg(role, text, imgUrl) {
+  const area = document.getElementById('msgs');
+  const w = document.getElementById('welcome');
+  if(w) w.style.display='none';
+  
+  const grp = document.createElement('div');
+  grp.className = 'mgrp';
+  const row = document.createElement('div');
+  row.className = 'mrow '+role;
+  const initials = role==='ai' ? modelName.slice(0,2).toUpperCase() : 'Me';
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const html = role==='ai' ? marked.parse(text||'') : esc(text||'').replace(/\n/g,'<br>');
+  
+  row.innerHTML = `
+    <div class="mav ${role}">${initials}</div>
+    <div class="mcont">
+      ${imgUrl?`<img src="${imgUrl}" class="mimg">`:''}
+      <div class="mbub">${html}</div>
+      <div class="mmeta">${time} · ${modelName}</div>
+      <div class="macts">
+        <button class="mact" onclick="copyMsg(this)">📋 Copy</button>
+        ${role==='ai'?'<button class="mact" onclick="regen()">🔄 Retry</button>':''}
+      </div>
+    </div>`;
+  
+  grp.appendChild(row);
+  area.appendChild(grp);
+  area.scrollTop = area.scrollHeight;
+  
+  // Code highlight + headers
+  grp.querySelectorAll('pre code').forEach(b=>{
+    const pre=b.parentNode, lang=b.className.replace('language-','').split(' ')[0]||'code';
+    const hdr=document.createElement('div');
+    hdr.className='code-hdr';
+    hdr.innerHTML=`<span class="code-lang">${lang}</span><button class="copy-code" onclick="copyCode(this)">Copy</button>`;
+    pre.parentNode.insertBefore(hdr,pre);
+    hljs.highlightElement(b);
+  });
+  
+  return grp;
+}
+
+function addTyping() {
+  const area=document.getElementById('msgs');
+  const w=document.getElementById('welcome');
+  if(w) w.style.display='none';
+  const d=document.createElement('div');
+  d.className='mgrp'; d.id='typing';
+  d.innerHTML=`<div class="mrow ai"><div class="mav ai">${modelName.slice(0,2).toUpperCase()}</div><div class="mcont"><div class="mbub"><div class="typing-bub"><span></span><span></span><span></span></div></div></div></div>`;
+  area.appendChild(d); area.scrollTop=area.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+// ===== SEND =====
+async function send() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if((!text && !pendingImg) || loading) return;
+  
+  inp.value=''; inp.style.height='auto';
+  loading=true; document.getElementById('send').disabled=true;
+  
+  const img = pendingImg;
+  pendingImg=null;
+  document.getElementById('img-prevs').innerHTML='';
+  
+  addMsg('user', text, img?.url||null);
+  
+  // Build user message for API
+  let userContent;
+  if(img) {
+    userContent = [{type:'text',text:text||'What is in this image?'},{type:'image_url',image_url:{url:img.url}}];
+  } else {
+    userContent = text;
+  }
+  
+  // Internet search
+  let searchCtx = '';
+  if(searchOn && text) {
+    addTyping();
+    toast('🌐 Searching internet...');
+    searchCtx = await doSearch(text);
+    rmTyping();
+    if(searchCtx) {
+      const area=document.getElementById('msgs');
+      const sb=document.createElement('div');
+      sb.className='search-box';
+      sb.innerHTML=`<div class="search-hdr">🌐 Internet Search Results</div><div class="search-snippet">${esc(searchCtx).slice(0,400)}...</div>`;
+      area.appendChild(sb);
+    }
+  }
+  
+  // Build final content
+  let finalText = text;
+  if(searchCtx) finalText = `[Internet Search Results]:\n${searchCtx}\n\n[User Question]: ${text}`;
+  
+  const sysPrompt = document.getElementById('sys-inp').value || 'You are AI Hanuman Pro, a highly capable and friendly AI assistant.';
+  
+  // Add to history
+  history.push({role:'user', content: img ? [{type:'text',text:finalText},{type:'image_url',image_url:{url:img.url}}] : finalText});
+  
+  addTyping();
+  
+  try {
+    let reply = '';
+    
+    if(modelProvider === 'openai') {
+      reply = await callOpenAI(sysPrompt);
+    } else {
+      reply = await callClaude(sysPrompt, img);
+    }
+    
+    rmTyping();
+    addMsg('ai', reply);
+    history.push({role:'assistant', content:reply});
+    saveCurrentChat(text.slice(0,45)||'Chat');
+    
+  } catch(e) {
+    rmTyping();
+    const errMsg = e.message||'Unknown error';
+    addMsg('ai', `❌ **Error:** ${errMsg}\n\n**Solutions:**\n- API key sahi hai?\n- Key valid aur active hai?\n- Internet connection check karo`);
+  }
+  
+  loading=false; document.getElementById('send').disabled=false;
+}
+
+// ===== BACKEND API CALL =====
+async function callOpenAI(sysPrompt) {
+  if(!cfg.backend) throw new Error('Backend URL set nahi hai!');
+  
+  const response = await fetch(`${cfg.backend}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      provider: 'openai',
+      model: model,
+      messages: history.slice(-20),
+      systemPrompt: sysPrompt,
+      image: pendingImg?.url || null
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error || `Server error ${response.status}`);
+  }
+
+  const ct = response.headers.get('content-type') || '';
+  if (ct.includes('text/event-stream')) {
+    return await streamOpenAI(response);
+  } else {
+    const d = await response.json();
+    return d.reply || d.content || 'Response received';
+  }
+}
+
+async function callClaude(sysPrompt, img) {
+  if(!cfg.backend) throw new Error('Backend URL set nahi hai!');
+
+  const response = await fetch(`${cfg.backend}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      provider: 'anthropic',
+      model: model,
+      messages: history.slice(-20),
+      systemPrompt: sysPrompt,
+      image: img?.url || null
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error || `Server error ${response.status}`);
+  }
+
+  const d = await response.json();
+  return d.reply || d.content || 'Response received';
+}
+
+async function streamOpenAI(r) {
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  
+  // Add streaming message
+  const area = document.getElementById('msgs');
+  const w = document.getElementById('welcome');
+  if(w) w.style.display='none';
+  const grp = document.createElement('div');
+  grp.className='mgrp';
+  const row = document.createElement('div');
+  row.className='mrow ai';
+  row.innerHTML=`<div class="mav ai">${modelName.slice(0,2).toUpperCase()}</div><div class="mcont"><div class="mbub" id="streaming-bub"></div><div class="mmeta">${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${modelName}</div></div>`;
+  grp.appendChild(row);
+  area.appendChild(grp);
+  
+  const bubble = document.getElementById('streaming-bub');
+  let full = '';
+  
+  while(true) {
+    const {done,value} = await reader.read();
+    if(done) break;
+    const lines = dec.decode(value).split('\n');
+    for(const line of lines) {
+      if(line.startsWith('data: ')) {
+        const data = line.slice(6).trim();
+        if(data==='[DONE]') break;
+        try {
+          const p = JSON.parse(data);
+          const delta = p.choices?.[0]?.delta?.content||'';
+          full += delta;
+          bubble.innerHTML = marked.parse(full);
+          area.scrollTop = area.scrollHeight;
+        } catch(e){}
+      }
+    }
+  }
+  
+  // Final highlight
+  grp.querySelectorAll('pre code').forEach(b=>{
+    const pre=b.parentNode, lang=b.className.replace('language-','').split(' ')[0]||'code';
+    const hdr=document.createElement('div');
+    hdr.className='code-hdr';
+    hdr.innerHTML=`<span class="code-lang">${lang}</span><button class="copy-code" onclick="copyCode(this)">Copy</button>`;
+    pre.parentNode.insertBefore(hdr,pre);
+    hljs.highlightElement(b);
+  });
+  
+  // Add actions
+  const cont = row.querySelector('.mcont');
+  const acts = document.createElement('div');
+  acts.className='macts';
+  acts.innerHTML='<button class="mact" onclick="copyMsg(this)">📋 Copy</button><button class="mact" onclick="regen()">🔄 Retry</button>';
+  cont.appendChild(acts);
+  
+  return full;
+}
+
+// ===== INTERNET SEARCH =====
+async function doSearch(q) {
+  if(cfg.search) {
+    try {
+      const r=await fetch(`https://www.googleapis.com/customsearch/v1?key=${cfg.search}&cx=017576662512468239146:omuauf10dwe&q=${encodeURIComponent(q)}&num=5`);
+      const d=await r.json();
+      return (d.items||[]).map(i=>`${i.title}: ${i.snippet}`).join('\n\n');
+    } catch(e){}
+  }
+  // Free DuckDuckGo fallback
+  try {
+    const r=await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1`);
+    const d=await r.json();
+    let result='';
+    if(d.AbstractText) result+=d.AbstractText+'\n';
+    if(d.Answer) result+=d.Answer+'\n';
+    const topics=(d.RelatedTopics||[]).slice(0,4).map(t=>t.Text||'').filter(Boolean).join('\n');
+    if(topics) result+=topics;
+    return result||'Search kiya lekin specific results nahi mile. Apne knowledge se answer de raha hoon.';
+  } catch(e){ return ''; }
+}
+
+// ===== FEATURES =====
+function toggleSearch() {
+  searchOn=!searchOn;
+  const tog=document.getElementById('search-tog');
+  tog.classList.toggle('on',searchOn);
+  document.getElementById('search-label').textContent=searchOn?'Search ON':'Search OFF';
+  toast(searchOn?'🌐 Internet Search ON!':'Internet Search OFF');
+}
+
+function toggleSysPr() {
+  const area=document.getElementById('sys-area');
+  const ind=document.getElementById('sys-indicator');
+  const chip=document.querySelector('.chip');
+  const showing=area.style.display!=='none'&&area.style.display!=='';
+  area.style.display=showing?'none':'block';
+  ind.style.display=showing?'none':'flex';
+}
+
+function trigImg(){ document.getElementById('img-file').click(); }
+
+function onImg(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const url=ev.target.result;
+    const base64=url.split(',')[1];
+    pendingImg={url, base64, type:file.type};
+    document.getElementById('img-prevs').innerHTML=`<div class="iprev"><img src="${url}"><button class="iprev-rm" onclick="rmImg()">×</button></div>`;
+    toast('Image attached!');
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function rmImg(){pendingImg=null;document.getElementById('img-prevs').innerHTML='';}
+
+function toggleVoice() {
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){toast('Voice input browser mein support nahi');return;}
+  if(isRec){recognition?.stop();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();
+  recognition.lang='hi-IN';
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  recognition.onstart=()=>{isRec=true;document.getElementById('mic-btn').classList.add('rec');toast('🎤 Bol do!');};
+  recognition.onresult=e=>{
+    const t=Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('inp').value=t;
+    onInput(document.getElementById('inp'));
+  };
+  recognition.onend=()=>{isRec=false;document.getElementById('mic-btn').classList.remove('rec');};
+  recognition.start();
+}
+
+async function regen() {
+  if(history.length<2||loading) return;
+  // Remove last AI message
+  const lastAI=history.findLastIndex(m=>m.role==='assistant');
+  if(lastAI>-1) history.splice(lastAI,1);
+  const msgs=document.getElementById('msgs');
+  const groups=msgs.querySelectorAll('.mgrp');
+  if(groups.length>0) groups[groups.length-1].remove();
+  
+  const sysPrompt=document.getElementById('sys-inp').value||'You are AI Hanuman Pro.';
+  addTyping();
+  loading=true; document.getElementById('send').disabled=true;
+  try {
+    const reply=modelProvider==='openai'?await callOpenAI(sysPrompt):await callClaude(sysPrompt,null);
+    rmTyping();
+    addMsg('ai',reply);
+    history.push({role:'assistant',content:reply});
+  } catch(e){rmTyping();addMsg('ai','❌ '+e.message);}
+  loading=false; document.getElementById('send').disabled=false;
+}
+
+function copyMsg(btn){
+  const bub=btn.closest('.mcont').querySelector('.mbub');
+  navigator.clipboard.writeText(bub.innerText).then(()=>toast('Copied!'));
+}
+function copyCode(btn){
+  const pre=btn.closest('.code-hdr').nextElementSibling;
+  navigator.clipboard.writeText(pre.innerText).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);});
+}
+
+function exportChat(){
+  const rows=document.querySelectorAll('.mrow');
+  let text='AI Hanuman Pro — Chat Export\n'+'='.repeat(40)+'\n\n';
+  rows.forEach(r=>{const role=r.classList.contains('user')?'You':'AI';const bub=r.querySelector('.mbub');if(bub)text+=`${role}:\n${bub.innerText}\n\n${'─'.repeat(30)}\n\n`;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download='ai-hanuman-'+Date.now()+'.txt';a.click();
+  toast('Chat exported!');
+}
+
+function clearAll(){if(!confirm('Sab clear karna chahte ho?'))return;history=[];currentChat=null;clearMsgs();addWelcome();toast('Cleared!');}
+
+// ===== HELPERS =====
+function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('on');}
+function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('on');}
+function useSug(el){document.getElementById('inp').value=el.textContent.replace(/^[^\s]+\s/,'');send();}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function onInput(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px';}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500);}
+</script>
+</body>
+</html>
